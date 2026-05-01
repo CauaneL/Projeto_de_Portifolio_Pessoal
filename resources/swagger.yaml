@@ -1,0 +1,433 @@
+openapi: 3.0.0
+info:
+  title: API Plataforma de Treinamentos e Desenvolvimento de Pessoas
+  description: API REST criada para testes de endpoints CRUD via Swagger UI.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:4000
+    description: Servidor local
+
+tags:
+  - name: Users
+    description: Endpoints de usuarios
+  - name: Trainings
+    description: Endpoints de treinamentos
+  - name: Enrollments
+    description: Endpoints de inscricoes
+
+paths:
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Criar usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+            example:
+              name: Ana Souza
+              email: ana@example.com
+              role: student
+      responses:
+        '201':
+          description: Usuario criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: '1'
+                name: Ana Souza
+                email: ana@example.com
+                role: student
+                createdAt: '2026-05-01T12:00:00.000Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags:
+        - Users
+      summary: Listar usuarios
+      responses:
+        '200':
+          description: Usuarios listados com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+              example:
+                - id: '1'
+                  name: Ana Souza
+                  email: ana@example.com
+                  role: student
+                  createdAt: '2026-05-01T12:00:00.000Z'
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Buscar usuario por ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Usuario encontrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Users
+      summary: Atualizar usuario
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+            example:
+              name: Ana Souza Atualizada
+              email: ana.atualizada@example.com
+              role: instructor
+      responses:
+        '200':
+          description: Usuario atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Users
+      summary: Remover usuario
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Usuario removido com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /trainings:
+    post:
+      tags:
+        - Trainings
+      summary: Criar treinamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingInput'
+            example:
+              title: Lideranca para equipes
+              description: Treinamento introdutorio sobre lideranca.
+              workload: 12
+              instructor: Carlos Lima
+      responses:
+        '201':
+          description: Treinamento criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Training'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags:
+        - Trainings
+      summary: Listar treinamentos
+      responses:
+        '200':
+          description: Treinamentos listados com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Training'
+
+  /trainings/{id}:
+    get:
+      tags:
+        - Trainings
+      summary: Buscar treinamento por ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Treinamento encontrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Training'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Trainings
+      summary: Atualizar treinamento
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingInput'
+            example:
+              title: Lideranca avancada
+              description: Conteudo atualizado de lideranca.
+              workload: 16
+              instructor: Carlos Lima
+      responses:
+        '200':
+          description: Treinamento atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Training'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Trainings
+      summary: Remover treinamento
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Treinamento removido com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /enrollments:
+    post:
+      tags:
+        - Enrollments
+      summary: Criar inscricao
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentInput'
+            example:
+              userId: '1'
+              trainingId: '1'
+              status: active
+      responses:
+        '201':
+          description: Inscricao criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags:
+        - Enrollments
+      summary: Listar inscricoes
+      responses:
+        '200':
+          description: Inscricoes listadas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+
+  /enrollments/{id}:
+    delete:
+      tags:
+        - Enrollments
+      summary: Remover inscricao
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Inscricao removida com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      example: '1'
+
+  schemas:
+    UserInput:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          example: Ana Souza
+        email:
+          type: string
+          example: ana@example.com
+        role:
+          type: string
+          example: student
+    User:
+      allOf:
+        - $ref: '#/components/schemas/UserInput'
+        - type: object
+          properties:
+            id:
+              type: string
+              example: '1'
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    TrainingInput:
+      type: object
+      required:
+        - title
+        - description
+        - workload
+      properties:
+        title:
+          type: string
+          example: Lideranca para equipes
+        description:
+          type: string
+          example: Treinamento introdutorio sobre lideranca.
+        workload:
+          type: number
+          example: 12
+        instructor:
+          type: string
+          nullable: true
+          example: Carlos Lima
+    Training:
+      allOf:
+        - $ref: '#/components/schemas/TrainingInput'
+        - type: object
+          properties:
+            id:
+              type: string
+              example: '1'
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    EnrollmentInput:
+      type: object
+      required:
+        - userId
+        - trainingId
+      properties:
+        userId:
+          type: string
+          example: '1'
+        trainingId:
+          type: string
+          example: '1'
+        status:
+          type: string
+          example: active
+    Enrollment:
+      allOf:
+        - $ref: '#/components/schemas/EnrollmentInput'
+        - type: object
+          properties:
+            id:
+              type: string
+              example: '1'
+            enrolledAt:
+              type: string
+              format: date-time
+
+    DeleteResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Registro removido com sucesso
+        data:
+          type: object
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Erro de validacao
+        message:
+          type: string
+          example: Campos obrigatorios ausentes
+        fields:
+          type: array
+          items:
+            type: string
+          example:
+            - name
+
+  responses:
+    BadRequest:
+      description: Erro de validacao
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Erro de validacao
+            message: Campos obrigatorios ausentes
+            fields:
+              - name
+    NotFound:
+      description: Recurso nao encontrado
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+          example:
+            error: Recurso nao encontrado
